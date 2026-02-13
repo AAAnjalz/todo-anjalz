@@ -1,0 +1,66 @@
+<div class="page">
+  <div class="wrap">
+    <header class="top">
+      <div>
+        <h1>Tasks</h1>
+        <p class="sub">All tasks in one place.</p>
+      </div>
+
+      <div class="stats">
+        <div class="stat">
+          <span class="label">Total</span>
+          <span class="value">{{ tasks.length }}</span>
+        </div>
+        <div class="stat">
+          <span class="label">Done</span>
+          <span class="value">{{ doneCount }}</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- List -->
+    <section class="grid" *ngIf="tasks.length > 0; else empty">
+      <article class="task" *ngFor="let t of tasks" [class.done]="t.done">
+        <button class="check" type="button" (click)="toggleDone(t)">
+          <span class="ring"></span>
+          <span class="tick">✓</span>
+        </button>
+
+        <div class="content">
+          <div class="row">
+            <h2 class="name">{{ t.title }}</h2>
+            <!-- add class pill done it t.done is true -->
+            <span class="pill" [class.pillDone]="t.done">{{ t.done ? 'DONE' : 'ACTIVE' }}</span>
+          </div>
+
+          <div class="meta">
+            <span class="metaItem">📅 {{ t.date }}</span>
+            <span class="metaDot">•</span>
+            <span class="metaItem">⏱ {{ t.estimatedCompletion }}</span>
+          </div>
+
+          <p class="desc">{{ t.description }}</p>
+
+          <div class="actions">
+            <button class="btn ghost" type="button" (click)="toggleDone(t)">
+              {{ t.done ? 'Undo' : 'Mark done' }}
+            </button>
+            <button class="btn ghost" type="button" (click)="update(t.id)">Update</button>
+            <button class="btn danger" type="button" (click)="onDelete(t.id)">Delete</button>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Empty -->
+    <ng-template #empty>
+      <div class="empty">
+        <div class="emptyCard">
+          <div class="spark">✦</div>
+          <h2>No tasks here</h2>
+          <p>Add one and start cooking.</p>
+        </div>
+      </div>
+    </ng-template>
+  </div>
+</div>

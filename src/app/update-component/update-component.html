@@ -1,0 +1,50 @@
+<!-- add-task.component.html -->
+
+<div class="page">
+  <div class="card">
+    <header class="header">
+      <div>
+        <h1>Update Task</h1>
+      </div>
+      <span class="badge">Update</span>
+    </header>
+
+    <form [formGroup]="taskForm" (ngSubmit)="onSubmit($event)">
+      <div class="field">
+        <label for="title">Task Name</label>
+        <input id="title" type="text" placeholder="Enter task name..." formControlName="title" />
+      </div>
+      <div class="grid">
+        <div class="field">
+          <label for="date">Date</label>
+          <input id="date" type="date" name="date" formControlName="date" />
+        </div>
+
+        <div class="field">
+          <label for="eta">Estimated completion (date & time)</label>
+          <input id="eta" type="datetime-local" formControlName="estimatedCompletion" />
+          <small class="hint">Example: 2026-02-11 18:30</small>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="desc">Description</label>
+        <textarea
+          id="desc"
+          name="desc"
+          rows="5"
+          placeholder="What needs to get done? Keep it specific…"
+          formControlName="description"
+        ></textarea>
+      </div>
+
+      <div class="actions">
+        <button class="btn ghost" type="button" routerLink="/">Cancel</button>
+        <button class="btn primary" type="submit">
+          <span class="dot"></span>
+          Update Task
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
