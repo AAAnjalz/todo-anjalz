@@ -19,6 +19,7 @@ interface SupabaseTask {
   estimated_completion: string;
   description: string;
   done: boolean;
+  user_id: string;
 }
 
 @Injectable({
@@ -31,7 +32,43 @@ export class TodoService {
     this.supabase = createClient(environment.supabaseUrl, environment.supabaseKey);
   }
 
-  // Convert Supabase format to Task format
+  //auth methods
+
+  async signUp(email: string, password: string) {
+    const { data, error } = await this.supabase.auth.signUp({
+      email,
+      password,
+    });
+    if (error) throw error;
+    return data;
+  }
+
+  async signIn(email: string, password: string) {
+    const { data, error } = await this.supabase.auth.signInWithPassword({
+      email,
+      password,
+    });
+    if (error) throw error;
+    return data;
+  }
+
+  async signOut() {
+    const { error } = await this.supabase.auth.signOut();
+    if (error) throw error;
+  }
+
+  async getCurrentUser() {
+    const {
+      data: { user },
+    } = await this.supabase.auth.getUser();
+    return user;
+  }
+
+  // Listen to auth state changes
+  onAuthStateChange(callback: (event: string, session: any) => void) {
+    return this.supabase.auth.onAuthStateChange(callback);
+  }
+
   private mapToTask(supabaseTask: SupabaseTask): Task {
     return {
       id: supabaseTask.id,
@@ -43,13 +80,14 @@ export class TodoService {
     };
   }
 
-  // Convert my Task format to Supabase format
-  private mapToSupabaseTask(task: Partial<Task>): Partial<SupabaseTask> {
+  private async mapToSupabaseTask(task: Partial<Task>): Promise<Partial<SupabaseTask>> {
+    const user = await this.getCurrentUser();
     const supabaseTask: any = {
       title: task.title,
       date: task.date,
       description: task.description,
       done: task.done,
+      user_id: user?.id, // Add user_id to all tasks
     };
 
     if (task.estimatedCompletion !== undefined) {
@@ -71,9 +109,12 @@ export class TodoService {
   }
 
   setTasks(task: Task): Observable<Task> {
-    const supabaseTask = this.mapToSupabaseTask(task);
-
-    return from(this.supabase.from('tasks').insert([supabaseTask]).select().single()).pipe(
+    return from(
+      (async () => {
+        const supabaseTask = await this.mapToSupabaseTask(task);
+        return this.supabase.from('tasks').insert([supabaseTask]).select().single();
+      })(),
+    ).pipe(
       map(({ data, error }) => {
         if (error) throw error;
         return this.mapToTask(data as SupabaseTask);
@@ -100,10 +141,11 @@ export class TodoService {
   }
 
   updateTask(id: string, task: Task): Observable<Task> {
-    const supabaseTask = this.mapToSupabaseTask(task);
-
     return from(
-      this.supabase.from('tasks').update(supabaseTask).eq('id', id).select().single(),
+      (async () => {
+        const supabaseTask = await this.mapToSupabaseTask(task);
+        return this.supabase.from('tasks').update(supabaseTask).eq('id', id).select().single();
+      })(),
     ).pipe(
       map(({ data, error }) => {
         if (error) throw error;
