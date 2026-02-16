@@ -81,7 +81,7 @@ export class UpdateComponent {
     this.todoService.updateTask(this.taskId, updatedTask).subscribe({
       next: (data: Task) => {
         console.log('Update successfully', data);
-        this.router.navigate(['/tasks']);
+        this.router.navigate(['/task']);
       },
       error: (error) => {
         console.error('Error details:', error);
@@ -89,6 +89,6 @@ export class UpdateComponent {
     });
   }
   cancel(): void {
-    this.router.navigate(['/tasks']);
+    this.router.navigate(['/task']);
   }
 }

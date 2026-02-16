@@ -31,6 +31,7 @@ export class Login {
 
     try {
       await this.todoService.signIn(this.email, this.password);
+
       await this.router.navigateByUrl('/task'); // Changed to navigateByUrl
     } catch (error: any) {
       this.errorMessage = error.mesasge || 'Login failed. Please try again.';

@@ -10,7 +10,7 @@ export const authGuard: CanActivateFn = async (route, state) => {
 
   //Checks if there's a logged in user
   if (!user) {
-    // If no then redirects to /login and blocks access
+    // If not logged in then then redirects to /login and blocks access
     router.navigate(['/login']);
     return false;
   }
